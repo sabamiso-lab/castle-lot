@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ココ行こ！お城ガチャ - 旅の行き先決定トイ</title>
+  <!-- Google Fonts: Zen Maru Gothic (丸ゴシック) & Fredoka One -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 装飾用背景 -->
+  <div class="bg-overlay"></div>
+
+  <!-- アプリケーションコンテナ -->
+  <div class="app-container">
+    
+    <!-- ヘッダーエリア -->
+    <header class="app-header">
+      <div class="header-logo">
+        <i class="fa-solid fa-compass header-icon"></i>
+        <h1>ココ行こ！お城ガチャ</h1>
+      </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="app-main">
+      <div class="screen-content">
+        
+        <!-- 行き先決定パネル -->
+        <div class="destination-panel" id="destination-panel">
+          <div class="panel-tag">次の旅の目的地</div>
+          <div class="destination-display" id="destination-display">
+            <span class="dest-placeholder"><i class="fa-solid fa-map-pin pin-bounce"></i> ガチャを回して行き先を決めよう！</span>
+          </div>
+        </div>
+
+        <!-- ガチャガチャマシン本体 -->
+        <div class="gacha-machine-container">
+          <div class="gacha-machine">
+            <!-- ドーム（ガラス窓とカプセル） -->
+            <div class="gacha-dome">
+              <div class="glass-reflection"></div>
+              <div class="capsules-area" id="capsules-area">
+                <!-- JSでカプセルを動的に配置、シャッフルアニメーション -->
+              </div>
+            </div>
+            <!-- マシン本体のボディ -->
+            <div class="gacha-body">
+              <div class="gacha-brand">
+                <span>おでかけガチャ</span>
+              </div>
+              <!-- 回転ハンドル -->
+              <div class="gacha-crank-wrapper">
+                <div class="gacha-crank" id="gacha-crank">
+                  <div class="crank-handle-center"></div>
+                  <div class="crank-bar bar-1"></div>
+                  <div class="crank-bar bar-2"></div>
+                  <div class="crank-knob knob-1"></div>
+                  <div class="crank-knob knob-2"></div>
+                </div>
+              </div>
+              <!-- 取出口 -->
+              <div class="gacha-exit-wrapper">
+                <div class="gacha-exit" id="gacha-exit">
+                  <div class="exit-door"></div>
+                  <div class="dropped-capsule" id="dropped-capsule"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ガチャ操作ボタン -->
+        <div class="gacha-control-panel">
+          <button id="spin-button" class="btn btn-primary btn-spin">
+            <span class="btn-text"><i class="fa-solid fa-shuffle"></i> 行き先を決める！</span>
+          </button>
+          <p class="gacha-hint">ハンドルをクリックするかボタンを押してね♪</p>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- カプセル開封・カード出現モーダル -->
+  <div class="modal-overlay" id="reveal-modal">
+    <div class="modal-container">
+      
+      <div class="reveal-stage" id="reveal-stage">
+        <!-- 巨大なカプセル -->
+        <div class="giant-capsule-wrapper" id="giant-capsule-wrapper">
+          <div class="giant-capsule" id="giant-capsule">
+            <div class="capsule-half top-half"></div>
+            <div class="capsule-half bottom-half"></div>
+            <div class="capsule-glow"></div>
+          </div>
+          <p class="tap-to-open-text" id="tap-open-hint">カプセルをぽんっと叩いてね！</p>
+        </div>
+
+        <!-- 3Dお城ちびキャラカード -->
+        <div class="card-3d-wrapper" id="card-3d-wrapper">
+          <div class="card-3d" id="card-3d">
+            <div class="card-face card-front">
+              <!-- 星のキラキラエフェクト -->
+              <div class="card-holo" id="card-holo"></div>
+              
+              <div class="card-rarity-badge" id="card-rarity">SR</div>
+
+              <div class="card-image-area">
+                <img id="card-img" src="" alt="ちびお城">
+              </div>
+
+              <div class="card-info">
+                <div class="card-names">
+                  <h3 id="card-name">ひめじちゃん</h3>
+                  <span id="card-subname" class="card-subname">兵庫県 / 世界遺産</span>
+                </div>
+                
+                <p id="card-quote" class="card-quote">「白鷺の妖精だよ！一緒にお出かけしよっ♪」</p>
+                
+                <!-- 旅の情報（名物・見どころ） -->
+                <div class="card-travel-info">
+                  <div class="travel-item">
+                    <span class="travel-label"><i class="fa-solid fa-utensils"></i> 地元グルメ</span>
+                    <span class="travel-value" id="travel-gourmet">姫路おでん / 明石焼き</span>
+                  </div>
+                  <div class="travel-item">
+                    <span class="travel-label"><i class="fa-solid fa-camera"></i> おすすめ</span>
+                    <span class="travel-value" id="travel-spot">大天守の眺め / 西の丸庭園</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 旅先決定ボタン -->
+        <div class="modal-actions" id="modal-actions">
+          <button id="select-destination-btn" class="btn btn-select">
+            <i class="fa-solid fa-suitcase-rolling"></i> ここに旅行に行く！
+          </button>
+          <button id="close-reveal-button" class="btn btn-secondary">
+            もう一度回す 🔄
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

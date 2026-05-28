@@ -1,0 +1,949 @@
+/* ==========================================================================
+   ココ行こ！お城ガチャ - 旅の行き先決定トイ
+   パステルポップ ＆ ファンシー和風デザインシステム
+   ========================================================================== */
+
+/* 1. 変数定義 & 基本設定 */
+:root {
+  /* パステル調のやさしいカラーパレット */
+  --bg-pastel-pink: #fff0f2;
+  --bg-card: #ffffff;
+  --panel-bg: rgba(255, 255, 255, 0.85);
+  --border-cute: rgba(255, 122, 144, 0.25);
+  
+  --coral-pink: #ff7675;
+  --pastel-pink: #ff9ff3;
+  --mint-green: #55efc4;
+  --sky-blue: #74b9ff;
+  --lemon-yellow: #ffeaa7;
+  --creamy-white: #fcfcfc;
+  
+  --text-main: #333333;
+  --text-sub: #777777;
+  --font-cute: 'Zen Maru Gothic', sans-serif;
+  
+  --shadow-cute: 0 10px 25px rgba(255, 118, 117, 0.15);
+  --shadow-pop: 0 12px 20px rgba(0, 0, 0, 0.08);
+  --transition-bounce: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --transition-smooth: all 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-cute);
+  background-color: var(--bg-pastel-pink);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 背景画像（かわいいパステルイラストを重ねる） */
+.bg-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('assets/gacha_bg.png');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.45; /* 明るい背景なので少し透明度を高めにする */
+  z-index: -2;
+  pointer-events: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 240, 242, 0.95) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* 2. アプリ全体のコンテナ */
+.app-container {
+  width: 100%;
+  max-width: 450px;
+  height: 100vh;
+  max-height: 800px;
+  background: var(--panel-bg);
+  border: 4px solid #fff;
+  border-radius: 40px;
+  box-shadow: 0 20px 45px rgba(255, 118, 117, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (max-width: 480px) {
+  .app-container {
+    max-height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
+}
+
+/* 3. ヘッダーエリア */
+.app-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 2px dashed rgba(255, 118, 117, 0.15);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-icon {
+  color: var(--coral-pink);
+  font-size: 1.4rem;
+  animation: compass-sway 4s infinite ease-in-out;
+}
+
+.header-logo h1 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--coral-pink);
+  text-shadow: 1px 1px 0px #fff, 2px 2px 0px rgba(255, 118, 117, 0.1);
+}
+
+@keyframes compass-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(15deg); }
+}
+
+/* 4. メインエリア */
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.app-main::-webkit-scrollbar {
+  display: none;
+}
+
+.screen-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 20px;
+  gap: 15px;
+}
+
+/* 5. 行き先決定パネル (旅のチケット風) */
+.destination-panel {
+  background: #ffffff;
+  border: 3px solid var(--coral-pink);
+  border-radius: 24px;
+  padding: 14px 20px;
+  width: 100%;
+  box-shadow: var(--shadow-cute);
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition-bounce);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.destination-panel::before,
+.destination-panel::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  background-color: var(--bg-pastel-pink);
+  border: 3px solid var(--coral-pink);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.destination-panel::before { left: -10px; }
+.destination-panel::after { right: -10px; }
+
+.panel-tag {
+  background: var(--coral-pink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  padding: 3px 12px;
+  border-radius: 30px;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 6px rgba(255, 118, 117, 0.2);
+}
+
+.destination-display {
+  width: 100%;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #2d3436;
+}
+
+.dest-placeholder {
+  color: #b2bec3;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pin-bounce {
+  color: var(--coral-pink);
+  animation: pin-jump 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pin-jump {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
+}
+
+/* 決定時の表示スタイル */
+.destination-chosen {
+  animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.destination-info-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.dest-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--coral-pink);
+}
+
+.dest-main-row img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--coral-pink);
+  object-fit: cover;
+}
+
+.dest-gourmet-tag {
+  font-size: 0.8rem;
+  color: #636e72;
+  background: #f1f2f6;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px dashed #ccc;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 6. ガチャガチャマシン本体 (かわいいパステル調) */
+.gacha-machine-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.gacha-machine {
+  width: 230px;
+  height: 350px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* パステルガラスドーム */
+.gacha-dome {
+  height: 180px;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.1) 60%, rgba(255, 118, 117, 0.05) 100%);
+  border: 5px solid #fff;
+  border-bottom: none;
+  border-radius: 110px 110px 20px 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 10px 20px rgba(255,255,255,0.4), inset 0 -5px 15px rgba(255,118,117,0.1), 0 -5px 20px rgba(255,118,117,0.05);
+  z-index: 2;
+}
+
+.glass-reflection {
+  position: absolute;
+  top: 10px;
+  left: 25px;
+  width: 40px;
+  height: 110px;
+  background: linear-gradient(to right, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 100%);
+  transform: skewX(-20deg);
+  border-radius: 30px;
+  pointer-events: none;
+}
+
+/* ドーム内カプセル */
+.capsules-area {
+  position: absolute;
+  bottom: 5px;
+  left: 10px;
+  right: 10px;
+  height: 110px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-end;
+  gap: 3px;
+}
+
+.gacha-capsule {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 3px 5px rgba(255,118,117,0.15), inset 0 2px 4px rgba(255,255,255,0.5);
+  transform: rotate(var(--r));
+}
+
+/* パステルカラーカプセル */
+.capsule-red { background: linear-gradient(135deg, #ff7675 50%, #ffa8a8 50%); }
+.capsule-gold { background: linear-gradient(135deg, #ffeaa7 50%, #fff2cc 50%); }
+.capsule-blue { background: linear-gradient(135deg, #74b9ff 50%, #c7ecee 50%); }
+.capsule-purple { background: linear-gradient(135deg, #ff9ff3 50%, #f7d2f7 50%); }
+.capsule-green { background: linear-gradient(135deg, #55efc4 50%, #dff9fb 50%); }
+
+@keyframes capsule-shuffle {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(12px, -25px) rotate(45deg); }
+  30% { transform: translate(-15px, -50px) rotate(-90deg); }
+  50% { transform: translate(20px, -35px) rotate(120deg); }
+  70% { transform: translate(-10px, -15px) rotate(-60deg); }
+  85% { transform: translate(8px, -5px) rotate(30deg); }
+}
+
+.shuffling .gacha-capsule {
+  animation: capsule-shuffle 1.0s infinite ease-in-out;
+  animation-delay: var(--delay);
+}
+
+/* マシンボディ (かわいいピンク) */
+.gacha-body {
+  height: 170px;
+  background: linear-gradient(180deg, #ff9ca8 0%, #ff7675 100%);
+  border: 5px solid #fff;
+  border-radius: 0 0 40px 40px;
+  box-shadow: 0 12px 25px rgba(255, 118, 117, 0.25), inset 0 4px 6px rgba(255, 255, 255, 0.3);
+  position: relative;
+  z-index: 3;
+}
+
+.gacha-brand {
+  text-align: center;
+  padding: 8px 0;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(255,118,117,0.5);
+  font-size: 0.95rem;
+}
+
+/* クランク（丸みハンドル） */
+.gacha-crank-wrapper {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 80px;
+}
+
+.gacha-crank {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, #fcfcfc 0%, #e0e0e0 70%, #d5d5d5 100%);
+  border: 3px solid #ff7675;
+  border-radius: 50%;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(255,118,117,0.15), inset 0 2px 4px #fff;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.crank-handle-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  background: #ff7675;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  z-index: 5;
+}
+
+.crank-bar {
+  position: absolute;
+  background: linear-gradient(to right, #fff, #ddd);
+  border: 2px solid #ff7675;
+  border-radius: 4px;
+}
+
+.bar-1 {
+  top: 50%;
+  left: 10%;
+  width: 80%;
+  height: 12px;
+  transform: translateY(-50%);
+}
+
+.bar-2 {
+  top: 10%;
+  left: 50%;
+  width: 12px;
+  height: 80%;
+  transform: translateX(-50%);
+}
+
+.crank-knob {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle, #fff 0%, var(--pastel-pink) 85%, #d97dd9 100%);
+  border: 2px solid #ff7675;
+  border-radius: 50%;
+}
+
+.knob-1 { top: 50%; left: 0; transform: translate(-30%, -50%); }
+.knob-2 { top: 50%; right: 0; transform: translate(30%, -50%); }
+
+.crank-spinning {
+  transform: rotate(360deg);
+}
+
+/* カプセル取出口 */
+.gacha-exit-wrapper {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 55px;
+  background: #fff0f2;
+  border: 3px solid #ff7675;
+  border-radius: 15px 15px 10px 10px;
+  box-shadow: inset 0 5px 10px rgba(255,118,117,0.1);
+  overflow: visible;
+}
+
+.exit-door {
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px 10px 6px 6px;
+  position: relative;
+  z-index: 2;
+}
+
+/* 落ちてきたカプセル */
+.dropped-capsule {
+  position: absolute;
+  top: -35px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dropped-capsule.active {
+  animation: capsule-drop-roll 0.8s forwards cubic-bezier(0.25, 1, 0.5, 1);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+@keyframes capsule-drop-roll {
+  0% { transform: translateY(-80px) rotate(0) scale(0.3); opacity: 0; }
+  30% { transform: translateY(12px) rotate(180deg) scale(1); opacity: 1; }
+  45% { transform: translateY(0px) rotate(220deg); }
+  60% { transform: translateY(5px) rotate(240deg); }
+  100% { transform: translateY(8px) rotate(260deg); opacity: 1; z-index: 10; filter: drop-shadow(0 4px 10px rgba(255,118,117,0.3)); }
+}
+
+/* 7. 操作パネル */
+.gacha-control-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  border: none;
+  font-family: var(--font-cute);
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-bounce);
+  box-shadow: 0 6px 15px rgba(255, 118, 117, 0.2);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--coral-pink) 0%, #ff5252 100%);
+  color: #fff;
+  border: 3px solid #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ff8a94 0%, var(--coral-pink) 100%);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 10px 25px rgba(255, 118, 117, 0.35);
+}
+
+.btn-primary:active {
+  transform: translateY(-1px);
+}
+
+.btn-spin {
+  width: 85%;
+  height: 52px;
+  border-radius: 30px;
+  font-size: 1.15rem;
+  letter-spacing: 1px;
+}
+
+.gacha-hint {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  text-align: center;
+}
+
+/* 8. モーダル ＆ 開封・3Dカード演出 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(255, 240, 242, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-container {
+  width: 90%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.reveal-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 450px;
+  justify-content: center;
+  gap: 15px; /* カードとボタンの隙間を確保 */
+}
+
+/* 開封用巨大カプセル */
+.giant-capsule-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.giant-capsule {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  transition: var(--transition-bounce);
+}
+
+
+.giant-capsule:hover {
+  transform: scale(1.1);
+}
+
+.capsule-half {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  border: 5px solid #fff;
+  box-shadow: inset 0 4px 6px rgba(255,255,255,0.6);
+}
+
+.top-half {
+  top: 0;
+  background: linear-gradient(180deg, #ff7675 0%, #ff8a94 100%);
+  border-radius: 65px 65px 0 0;
+  border-bottom: 2px solid #fff;
+  transform-origin: bottom;
+}
+
+.bottom-half {
+  bottom: 0;
+  background: linear-gradient(180deg, #fff 0%, #f2f2f2 100%);
+  border-radius: 0 0 65px 65px;
+  border-top: 2px solid #fff;
+  transform-origin: top;
+  box-shadow: inset 0 -4px 6px rgba(0,0,0,0.05), inset 0 2px 4px #fff;
+}
+
+.capsule-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 130px;
+  height: 130px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 118, 117, 0) 75%);
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.3s;
+}
+
+.giant-capsule-wrapper:hover .capsule-glow {
+  opacity: 0.4;
+}
+
+.tap-to-open-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--coral-pink);
+  letter-spacing: 1px;
+  animation: pulse-text 1.2s infinite ease-in-out;
+}
+
+@keyframes pulse-text {
+  0%, 100% { opacity: 0.5; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* 開封アニメーション */
+.capsule-opening .top-half {
+  animation: top-pop 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.capsule-opening .bottom-half {
+  animation: bottom-pop 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.capsule-opening .capsule-glow {
+  animation: flash-glow 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.capsule-opening .tap-to-open-text {
+  opacity: 0 !important;
+}
+
+@keyframes top-pop {
+  0% { transform: translateY(0) rotate(0); }
+  100% { transform: translateY(-140px) rotate(-10deg) scale(0.8); opacity: 0; }
+}
+
+@keyframes bottom-pop {
+  0% { transform: translateY(0) rotate(0); }
+  100% { transform: translateY(140px) rotate(10deg) scale(0.8); opacity: 0; }
+}
+
+@keyframes flash-glow {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  30% { opacity: 1; filter: brightness(1.5); transform: translate(-50%, -50%) scale(2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5); }
+}
+
+/* 3Dカードの演出 */
+.card-3d-wrapper {
+  perspective: 1000px;
+  width: 270px;
+  height: 380px;
+  position: relative;
+  display: none;
+  opacity: 0;
+  transform: scale(0.6) rotateY(180deg);
+  transition: opacity 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 10;
+}
+
+.card-revealed {
+  opacity: 1;
+  transform: scale(1) rotateY(0deg);
+}
+
+
+.card-3d {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+}
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(255, 118, 117, 0.15), 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+.card-front {
+  background: var(--bg-card);
+  border: 4px solid var(--coral-pink);
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
+
+/* 星のキラキラ（ホログラム）効果 */
+.card-holo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* 散りばめられた星のパターン */
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 1px),
+                    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.5px, transparent 1.5px);
+  background-size: 30px 30px, 45px 45px;
+  background-position: 0 0, 15px 15px;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.card-revealed .card-holo {
+  opacity: 0.85;
+}
+
+.card-rarity-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-family: 'Fredoka', var(--font-cute);
+  font-weight: 900;
+  font-size: 0.85rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  z-index: 6;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+/* レアリティ毎の配色 */
+.rarity-UR { background: linear-gradient(135deg, #ff7675 0%, #ff9ff3 100%); }
+.rarity-SSR { background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); color: #4f3200 !important; }
+.rarity-SR { background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%); }
+.rarity-R { background: linear-gradient(135deg, #55efc4 0%, #00b894 100%); }
+
+/* お城イメージ画像 */
+.card-image-area {
+  width: 100%;
+  height: 165px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid #f1f2f6;
+  margin-bottom: 8px;
+  background: #fdf6f6;
+}
+
+.card-image-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* カードテキスト */
+.card-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.card-names {
+  margin-bottom: 6px;
+  border-bottom: 2px dashed rgba(255, 118, 117, 0.12);
+  padding-bottom: 4px;
+}
+
+.card-names h3 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--coral-pink);
+}
+
+.card-subname {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  font-weight: 500;
+}
+
+.card-quote {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #2d3436;
+  background: rgba(255, 118, 117, 0.05);
+  padding: 6px 10px;
+  border-radius: 12px;
+  border-left: 3px solid var(--coral-pink);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+/* 旅行情報 */
+.card-travel-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #fbfbfc;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 1px solid #f1f2f6;
+}
+
+.travel-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.travel-label {
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: var(--coral-pink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.travel-value {
+  font-size: 0.75rem;
+  color: #2d3436;
+  font-weight: 700;
+}
+
+/* 9. アクションボタン（旅先決定・キャンセル） */
+.modal-actions {
+  margin-top: 15px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s;
+  z-index: 11;
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-actions.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn-select {
+  background: linear-gradient(135deg, #20bf6b 0%, #0fb9b1 100%);
+  color: #fff;
+  border: 3px solid #fff;
+  width: 100%;
+  height: 46px;
+  border-radius: 30px;
+  font-size: 1rem;
+}
+
+.btn-select:hover {
+  background: linear-gradient(135deg, #2bcb78 0%, #20bf6b 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(32, 191, 107, 0.3);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  border: 2px solid #ccc;
+  color: var(--text-sub);
+  width: 100%;
+  height: 42px;
+  border-radius: 30px;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.btn-secondary:hover {
+  background: #f1f2f6;
+  color: #2d3436;
+}
+
+/* 10. パーティクル（星型の飛び散る演出） */
+.particle-star {
+  position: absolute;
+  pointer-events: none;
+  z-index: 99;
+  font-size: 1rem;
+  animation: particle-fly 1.0s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes particle-fly {
+  0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--mx), var(--my)) scale(0) rotate(180deg); opacity: 0; }
+}
